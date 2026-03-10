@@ -1,0 +1,44 @@
+"use client"
+import { useState } from "react"
+
+export default function Home() {
+  const [prompt,setPrompt] = useState("")
+  const [stocks,setStocks] = useState<any[]>([])
+
+  async function search() {
+    const res = await fetch("/api/search",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    })
+    const data = await res.json()
+    setStocks(data)
+  }
+
+  return (
+    <div style={{background:"#0B0F19",color:"white",height:"100vh",display:"flex",flexDirection:"column",alignItems:"center"}}>
+      <h1 style={{fontSize:"60px",marginTop:"100px",color:"#00FFA3"}}>Pulse</h1>
+      <p>AI Market Intelligence</p>
+
+      <input
+        placeholder="Ask the market anything..."
+        value={prompt}
+        onChange={e=>setPrompt(e.target.value)}
+        style={{marginTop:"30px",padding:"15px",width:"400px",background:"#111",border:"1px solid #333"}}
+      />
+
+      <button
+        onClick={search}
+        style={{marginTop:"15px",padding:"10px 30px",background:"#00FFA3",color:"black"}}
+      >Search</button>
+
+      <div style={{marginTop:"40px",width:"600px"}}>
+        {stocks.map((s,i)=>(
+          <div key={i} style={{border:"1px solid #333",padding:"10px",marginTop:"10px"}}>
+            {s.symbol} — ${s.price}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
